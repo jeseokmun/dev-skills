@@ -8,6 +8,7 @@ The skills answer in the user's language. Their instructions are written in Kore
 
 | Skill | What it does | Ask like |
 |---|---|---|
+| `dev:help` | Guide to the series; checks the current repo and recommends which skill to use next | "Which dev skill should I use?", `/dev:help` |
 | `dev:map` | Reads the code, draws Mermaid architecture and feature-flow diagrams, and fills the DEV-10 overview and DEV-30 architecture docs | "Draw the project architecture", "Show the upload flow" |
 | `dev:check` | Audits a repo's baseline (README, AI guide files, doc standard, tags/CHANGELOG, commit convention, CI, tests) as a table, then scaffolds only what you pick | "Check this repo", "Set up a new project" |
 | `dev:docs` | Chooses, drafts, updates and lints docs with the [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) standard | "Write the requirements spec", "Lint the docs" |
@@ -23,7 +24,7 @@ In Claude Code:
 /plugin install dev@dev-skills
 ```
 
-Then call `/dev:map` directly, or just ask in your own words and Claude picks the skill.
+Then call `/dev:map` directly, or just ask in your own words and Claude picks the skill. Not sure where to start? `/dev:help`.
 
 ## Requirements
 

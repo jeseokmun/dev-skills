@@ -6,6 +6,7 @@
 
 | 스킬 | 하는 일 | 이렇게 부르면 |
 |---|---|---|
+| `dev:help` | 시리즈 안내, 지금 저장소 상태를 보고 다음에 쓸 스킬 추천 | "dev 스킬 뭐부터 써?", `/dev:help` |
 | `dev:map` | 코드를 읽어 Mermaid 구조도·기능 흐름도를 그리고 DEV-10 개요서·DEV-30 구조명세서에 채운다 | "프로젝트 구조도 그려줘", "업로드 기능 흐름 보여줘" |
 | `dev:check` | 저장소가 기본 구성(README·AI 안내·문서 표준·태그/CHANGELOG·커밋 규칙·CI·테스트)을 갖췄는지 표로 점검하고, 고른 것만 뼈대를 깐다 | "이 저장소 점검해줘", "새 프로젝트 세팅" |
 | `dev:docs` | [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) 표준으로 문서를 고르고·쓰고·검사한다 | "요구사항명세서 써줘", "문서 검사" |
@@ -21,7 +22,7 @@ Claude Code에서:
 /plugin install dev@dev-skills
 ```
 
-설치하면 `/dev:map`처럼 직접 부르거나, 위 표의 말로 요청하면 Claude가 알맞은 스킬을 고릅니다.
+설치하면 `/dev:map`처럼 직접 부르거나, 위 표의 말로 요청하면 Claude가 알맞은 스킬을 고릅니다. 무엇부터 할지 모르겠으면 `/dev:help`.
 
 ## 필요한 것
 
