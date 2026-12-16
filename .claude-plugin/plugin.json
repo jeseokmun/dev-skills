@@ -1,0 +1,10 @@
+{
+  "name": "dev",
+  "version": "0.1.0",
+  "description": "DEV series: language-agnostic development workflow skills — map, check, docs, release, report. 어느 프로젝트에서나 쓰는 개발 체계 스킬 묶음.",
+  "author": { "name": "jeseokmun", "url": "https://github.com/jeseokmun" },
+  "homepage": "https://github.com/jeseokmun/dev-skills",
+  "repository": "https://github.com/jeseokmun/dev-skills",
+  "license": "MIT",
+  "keywords": ["documentation", "architecture", "mermaid", "release", "changelog", "semver", "report", "korean"]
+}
