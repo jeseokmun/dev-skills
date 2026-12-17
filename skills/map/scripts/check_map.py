@@ -2,8 +2,9 @@
 """dev:map 산출물 검사기 (읽기 전용).
 
 docs_root 아래 .md의 mermaid 블록과 .drawio 파일을 검사한다.
-  - mermaid 블록이 비어 있지 않은지, 노드 수가 범위 안인지
+  - mermaid 블록이 비어 있지 않은지, 순서도(flowchart·graph)의 노드 수가 범위 안인지
   - 같은 노드 id에 서로 다른 라벨이 붙지 않았는지
+  - 시퀀스 그림(sequenceDiagram)은 참여자가 둘 이상인지. 그 밖의 종류는 비었는지만 본다
   - 라벨의 <small>함수() · 경로[:줄]</small> 에 적은 경로가 저장소에 있는지, 함수 이름이 그 파일에 있는지
   - .drawio: XML 파싱, id 중복, edge source/target 존재
 
@@ -22,6 +23,40 @@ FENCE = re.compile(r"```mermaid[^\n]*\n(.*?)```", re.S)
 NODE = re.compile(r'(?<![\w-])([A-Za-z_][\w-]*)\s*(\(\[|\[\(|\(\(|\[\[|\[|\(|\{\{|\{|>)\s*(?:"([^"]*)"|([^"\[\](){}]*))\s*(\]\)|\)\]|\)\)|\]\]|\]|\)|\}\}|\})')
 SMALL = re.compile(r"<small>(.*?)</small>", re.S)
 KEYWORDS = {"flowchart", "graph", "subgraph", "end", "classDef", "class", "style", "linkStyle", "click", "direction"}
+# 시퀀스 그림: 참여자 선언과 화살표 양 끝  A->>B: …, A-->>B: …, A-xB: …, A-)B: …
+PARTICIPANT = re.compile(r"^(?:participant|actor)\s+(\S+)")
+SEQ_ARROW = re.compile(r"^(.+?)\s*(?:<<)?--?(?:>>|>|x|\))\s*[+-]?\s*(.+?)\s*:")
+
+
+def diagram_kind(body: str) -> str:
+    """첫 줄의 종류: flow(순서도·구조도), sequence(시퀀스 그림), other(그 밖)."""
+    for line in body.splitlines():
+        s = line.strip()
+        if not s or s.startswith("%%"):
+            continue
+        head = s.split()[0]
+        if head in ("flowchart", "graph"):
+            return "flow"
+        if head == "sequenceDiagram":
+            return "sequence"
+        return "other"
+    return "other"
+
+
+def sequence_participants(body: str) -> set[str]:
+    names: set[str] = set()
+    for line in body.splitlines():
+        s = line.strip()
+        if not s or s.startswith("%%"):
+            continue
+        m = PARTICIPANT.match(s)
+        if m:
+            names.add(m.group(1))
+            continue
+        m = SEQ_ARROW.match(s)
+        if m:
+            names.update((m.group(1).strip(), m.group(2).strip()))
+    return names
 
 
 def check_mermaid(md: Path, repo: Path, min_nodes: int, max_nodes: int, errors: list[str], warns: list[str]) -> int:
@@ -33,6 +68,14 @@ def check_mermaid(md: Path, repo: Path, min_nodes: int, max_nodes: int, errors: 
         where = f"{md}: mermaid #{i}"
         if not body.strip():
             errors.append(f"{where}: 빈 블록")
+            continue
+        kind = diagram_kind(body)
+        if kind == "sequence":
+            n = len(sequence_participants(body))
+            if n < 2:
+                warns.append(f"{where}: 시퀀스 그림의 참여자 {n}개 (2개 이상이어야 주고받는 순서가 보임)")
+            continue
+        if kind == "other":
             continue
         labels: dict[str, str] = {}
         for line in body.splitlines():

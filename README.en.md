@@ -34,7 +34,7 @@ Then call `/dev:map` directly, or just ask in your own words and Claude picks th
 | Python 3.9+ | The bundled check scripts (standard library only) | Procedures still run, without script checks |
 | [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) 1.5.0 or later (its tools need Python 3.10+) | Templates and linters for `dev:docs`; doc layout for `dev:map` and `dev:check` | `dev:docs` asks for its location and stops; `dev:map`/`dev:check` fall back to a minimal layout |
 
-The package is located via `DEV_DOCS_RULES` env var → a `dev-docs-rules*` folder in the repo → a path written in `CLAUDE.md`.
+The package is located via `DEV_DOCS_RULES` env var → a `dev-docs-rules*` folder in the repo → a path written in `CLAUDE.md` or `AGENTS.md` → a `dev-docs-rules*` folder directly under one of the repo's parent folders (up to three levels up).
 
 ## Use the scripts on their own
 

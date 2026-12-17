@@ -1,6 +1,6 @@
 {
   "name": "dev",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DEV series: language-agnostic development workflow skills — help, check, map, docs, release, report. 어느 프로젝트에서나 쓰는 개발 체계 스킬 묶음.",
   "author": { "name": "jeseokmun", "url": "https://github.com/jeseokmun" },
   "homepage": "https://github.com/jeseokmun/dev-skills",

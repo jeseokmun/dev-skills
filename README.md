@@ -32,7 +32,7 @@ Claude Code에서:
 | Python 3.9+ | 각 스킬의 검사 스크립트(표준 라이브러리만 사용) | 스크립트 없이 절차만 따름 — 검사 결과 없음 |
 | [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) 1.5.0 이상 (도구는 Python 3.10+) | `dev:docs`의 템플릿·검사 도구, `dev:map`·`dev:check`의 문서 양식 | `dev:docs`는 위치를 묻고 멈춤, `dev:map`·`dev:check`는 최소 양식으로 동작 |
 
-dev-docs-rules 위치는 이 순서로 찾습니다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더 → `CLAUDE.md`에 적힌 경로.
+dev-docs-rules 위치는 이 순서로 찾습니다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더 → `CLAUDE.md`·`AGENTS.md`에 적힌 경로 → 저장소의 위쪽 폴더(세 단계까지) 바로 아래의 `dev-docs-rules*` 폴더.
 
 ```bash
 git clone https://github.com/jeseokmun/dev-docs-rules

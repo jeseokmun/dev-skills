@@ -94,7 +94,7 @@ DEV-30 구조명세서 참고: docs/DEV-30-구조명세서.md
 
 ### 문서 표준
 
-dev-docs-rules 패키지를 이 순서로 찾는다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더 → `CLAUDE.md`에 적힌 경로 → 사용자에게 물어본다.
+dev-docs-rules 패키지를 이 순서로 찾는다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더(이름이 `.`으로 시작하는 폴더와 git이 무시하는 폴더 안은 제외) → `CLAUDE.md`·`AGENTS.md`에 적힌 경로(`@AGENTS.md`처럼 다른 파일을 가져오는 줄은 그 파일을 따라가 읽는다) → 저장소의 위쪽 폴더를 세 단계까지 올라가며 각 폴더 바로 아래의 `dev-docs-rules*` 폴더 → 사용자에게 물어본다. `_tools/docs_lint.py`가 들어 있는 폴더만 패키지로 본다.
 
 - 찾으면: 패키지의 `DEV-CONSTITUTION.md`를 `{docs_root}/DEV-CONSTITUTION.md`로 그대로 복사하고, `_templates/DOC-CONFIG.md`의 **복사용 본문만** `{docs_root}/DOC-CONFIG.md`로 옮긴다.
 - 헌법 사본이 이미 있으면 패키지의 것과 내용이 같은지 비교한다. 점검 표의 DEV-CONSTITUTION 행에 사본의 판이 나온다. 패키지보다 옛 판이면 그렇게 보고하고, 바꿀지는 사용자가 정한다. 옛 판 표기(제목의 `＊`·`○`)로 쓴 문서는 새 검사에서 그대로 통과한다.
