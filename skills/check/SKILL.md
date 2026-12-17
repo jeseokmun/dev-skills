@@ -17,9 +17,10 @@ python "<이 스킬 폴더>/scripts/check_repo.py" <저장소 경로> [--commits
 
 | 영역 | 보는 것 |
 |---|---|
+| 기준 | 점검한 순간의 브랜치, 커밋, 커밋 안 된 변경 수. 결과가 어느 시점의 것인지 알려 준다 |
 | 기본 | README, LICENSE, .gitignore |
 | AI 안내 | `CLAUDE.md`·`AGENTS.md` 등 — 사람·AI가 처음 읽을 명령과 함정 |
-| 문서 표준 | `DOC-CONFIG.md`, 문서 헌법, 프로필 필수 문서(light: DEV-10·30 / full: +DEV-20·50·90) |
+| 문서 표준 | `DOC-CONFIG.md`, 문서 헌법과 그 판(예: v1.1), 프로필 필수 문서(light: DEV-10·30 / full: +DEV-20·50·90) |
 | 릴리즈 | 태그 SemVer 여부, CHANGELOG, 태그↔CHANGELOG 누락, 릴리즈 규정 문서 중복 |
 | 커밋 | 최근 커밋의 Conventional Commits 준수율(80% 미만이면 WARN) |
 | CI·훅 | CI 설정, 커밋 훅, 문서 검사 CI |
@@ -45,6 +46,20 @@ MISSING을 이 순서로 제안한다. 앞의 것이 뒤의 것을 쉽게 만든
 ## 3. 뼈대 깔기 (사용자가 고른 것만)
 
 사용자에게 고를 항목을 묻고, 고른 것만 만든다. 기존 파일은 덮어쓰지 않는다. 커밋하지 않는다.
+
+### 쓰기 전에 (덮어쓰기 방지)
+
+점검 결과는 점검한 순간의 브랜치와 작업 트리를 본 것이다. 한 브랜치에서 MISSING이던 파일이 다른 브랜치에는 있을 수 있다.
+
+1. 점검한 뒤에 브랜치를 만들거나 바꿨으면, 뼈대를 깔기 전에 `check_repo.py`를 다시 돌린다. 표의 「점검 기준」 행과 SUMMARY의 `branch`·`head`가 지금 작업하는 브랜치와 같아야 한다. 새 결과로 만들 항목을 다시 정한다.
+2. 새 파일은 아래 스크립트로만 만든다. 내용은 스크래치 폴더의 임시 파일에 먼저 쓰고 `--src`로 넘긴다. 그대로 복사할 파일(문서 헌법)은 `--src`에 원본 경로를 준다.
+
+   ```bash
+   python "<이 스킬 폴더>/scripts/put_new.py" --dst "<만들 파일>" --src "<내용이 든 파일>"
+   ```
+
+   대상이 이미 있으면 쓰지 않고 `EXISTS <경로>`와 종료 코드 3으로 끝난다. 있는지 확인하는 일과 쓰는 일이 한 동작이라, 1번을 놓쳤어도 덮어쓰지 않는다.
+3. `EXISTS`가 나오면 그 파일을 읽고, 만들려던 내용과 무엇이 다른지 보고한다. 편집 도구나 셸 리다이렉트(`>`)로 다시 쓰지 않는다. 있는 파일을 고치는 일은 사용자가 그 파일을 지정해 요청했을 때만 한다.
 
 ### AI 안내 파일 (`CLAUDE.md`, 여러 AI 도구를 쓰면 `AGENTS.md`도)
 
@@ -81,7 +96,8 @@ DEV-30 구조명세서 참고: docs/DEV-30-구조명세서.md
 
 dev-docs-rules 패키지를 이 순서로 찾는다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더 → `CLAUDE.md`에 적힌 경로 → 사용자에게 물어본다.
 
-- 찾으면: 패키지 `README.md`의 「템플릿을 복사하는 법」대로 `DEV-CONSTITUTION.md`를 `{docs_root}`에 복사하고, `_templates/DOC-CONFIG.md`의 **복사용 본문만** `{docs_root}/DOC-CONFIG.md`로 옮긴다.
+- 찾으면: 패키지의 `DEV-CONSTITUTION.md`를 `{docs_root}/DEV-CONSTITUTION.md`로 그대로 복사하고, `_templates/DOC-CONFIG.md`의 **복사용 본문만** `{docs_root}/DOC-CONFIG.md`로 옮긴다.
+- 헌법 사본이 이미 있으면 패키지의 것과 내용이 같은지 비교한다. 점검 표의 DEV-CONSTITUTION 행에 사본의 판이 나온다. 패키지보다 옛 판이면 그렇게 보고하고, 바꿀지는 사용자가 정한다. 옛 판 표기(제목의 `＊`·`○`)로 쓴 문서는 새 검사에서 그대로 통과한다.
 - 못 찾으면: 아래 최소 DOC-CONFIG만 만들고 "문서 헌법·검사 도구 없음 — https://github.com/jeseokmun/dev-docs-rules 에서 받을 수 있음"을 보고한다.
 
 ```markdown
@@ -108,5 +124,5 @@ dev-docs-rules 패키지를 이 순서로 찾는다: 환경변수 `DEV_DOCS_RULE
 
 - 점검 표(또는 여러 저장소 비교표)와 SUMMARY
 - 우선순위 3개와 각각 이어 쓸 스킬(`dev:map`·`dev:docs`·`dev:release`)
-- 만든 파일 목록(만들었다면), 커밋하지 않았다는 것
+- 만든 파일 목록(만들었다면), 이미 있어서 쓰지 않은 파일(`EXISTS`), 커밋하지 않았다는 것
 - 점검이 보지 못하는 것: 문서 내용의 사실성, CI가 실제로 통과하는지, 테스트가 통과하는지

@@ -30,7 +30,7 @@ Claude Code에서:
 |---|---|---|
 | git | 모든 스킬이 커밋·태그를 읽음 | 동작 안 함 |
 | Python 3.9+ | 각 스킬의 검사 스크립트(표준 라이브러리만 사용) | 스크립트 없이 절차만 따름 — 검사 결과 없음 |
-| [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) | `dev:docs`의 템플릿·검사 도구, `dev:map`·`dev:check`의 문서 양식 | `dev:docs`는 위치를 묻고 멈춤, `dev:map`·`dev:check`는 최소 양식으로 동작 |
+| [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) 1.5.0 이상 (도구는 Python 3.10+) | `dev:docs`의 템플릿·검사 도구, `dev:map`·`dev:check`의 문서 양식 | `dev:docs`는 위치를 묻고 멈춤, `dev:map`·`dev:check`는 최소 양식으로 동작 |
 
 dev-docs-rules 위치는 이 순서로 찾습니다: 환경변수 `DEV_DOCS_RULES` → 저장소 안 `dev-docs-rules*` 폴더 → `CLAUDE.md`에 적힌 경로.
 
@@ -51,6 +51,8 @@ python skills/report/scripts/collect_period.py <저장소> --month 2026-11   # �
 ```
 
 모두 `--json`을 지원합니다. 종료 코드: `0` 정상, `1` 문제 발견(check·map), `2` 사용법 오류.
+
+쓰는 스크립트는 하나뿐입니다. `skills/check/scripts/put_new.py --dst <만들 파일> --src <내용 파일>`은 새 파일만 만들고, 이미 있는 파일은 쓰지 않습니다(`EXISTS`, 종료 코드 `3`).
 
 ## 원칙
 

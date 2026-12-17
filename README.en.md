@@ -32,13 +32,13 @@ Then call `/dev:map` directly, or just ask in your own words and Claude picks th
 |---|---|---|
 | git | Every skill reads commits and tags | Does not work |
 | Python 3.9+ | The bundled check scripts (standard library only) | Procedures still run, without script checks |
-| [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) | Templates and linters for `dev:docs`; doc layout for `dev:map` and `dev:check` | `dev:docs` asks for its location and stops; `dev:map`/`dev:check` fall back to a minimal layout |
+| [dev-docs-rules](https://github.com/jeseokmun/dev-docs-rules) 1.5.0 or later (its tools need Python 3.10+) | Templates and linters for `dev:docs`; doc layout for `dev:map` and `dev:check` | `dev:docs` asks for its location and stops; `dev:map`/`dev:check` fall back to a minimal layout |
 
 The package is located via `DEV_DOCS_RULES` env var → a `dev-docs-rules*` folder in the repo → a path written in `CLAUDE.md`.
 
 ## Use the scripts on their own
 
-All scripts are read-only and work without Claude:
+The check scripts are read-only and work without Claude:
 
 ```bash
 python skills/check/scripts/check_repo.py <repo>
@@ -48,6 +48,8 @@ python skills/report/scripts/collect_period.py <repo> --month 2026-11
 ```
 
 All accept `--json`. Exit codes: `0` ok, `1` problems found (check, map), `2` usage error. Output text is Korean.
+
+One script writes: `skills/check/scripts/put_new.py --dst <new file> --src <content file>` creates a new file and never overwrites an existing one (`EXISTS`, exit code `3`).
 
 ## Principles
 

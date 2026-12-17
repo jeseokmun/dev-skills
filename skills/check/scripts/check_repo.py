@@ -2,7 +2,9 @@
 """dev:check 저장소 점검기 (읽기 전용, 표준 라이브러리만).
 
 저장소가 개발 체계의 기본 구성을 갖췄는지 항목별로 판정한다.
-  기본 파일 / AI 안내 / 문서 표준(DOC-CONFIG·프로필 필수 문서) / 릴리즈(태그·CHANGELOG) / 커밋 규칙 / CI·훅 / 테스트
+  점검 기준(브랜치·커밋) / 기본 파일 / AI 안내 / 문서 표준(DOC-CONFIG·프로필 필수 문서) / 릴리즈(태그·CHANGELOG) / 커밋 규칙 / CI·훅 / 테스트
+
+결과는 점검한 순간의 브랜치와 작업 트리를 본 것이다. 브랜치를 바꿨으면 다시 돌린다.
 
 출력: 마크다운 표(기본) 또는 --json.
 종료 코드: 0 MISSING 없음, 1 MISSING 있음, 2 사용법 오류(git 저장소 아님 등).
@@ -24,11 +26,20 @@ PROFILE_DOCS = {
     "full": [("DEV-10", "file"), ("DEV-30", "file"), ("DEV-20", "file"), ("DEV-50", "dir"), ("DEV-90", "dir")],
 }
 TEST_MARKERS = ["tests", "test", "__tests__", "spec"]
+CONSTITUTION_VERSION = re.compile(r"상태:\s*\*\*v([\d.]+)")
 
 
 def git(repo: Path, *args: str) -> str:
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.stdout if r.returncode == 0 else ""
+
+
+def basis(repo: Path) -> dict[str, str]:
+    """점검한 순간의 브랜치·커밋·커밋 안 된 변경 수."""
+    branch = git(repo, "rev-parse", "--abbrev-ref", "HEAD").strip() or "브랜치 없음"
+    head = git(repo, "rev-parse", "--short=12", "HEAD").strip() or "커밋 없음"
+    dirty = sum(1 for line in git(repo, "status", "--porcelain").splitlines() if line.strip())
+    return {"branch": branch, "head": head, "dirty": str(dirty)}
 
 
 def first(repo: Path, names: list[str]) -> Path | None:
@@ -85,6 +96,11 @@ def run(repo: Path, commits: int) -> list[dict]:
     def add(area: str, item: str, status: str, evidence: str, fix: str = "") -> None:
         rows.append({"area": area, "item": item, "status": status, "evidence": evidence, "fix": fix})
 
+    # 0. 점검 기준
+    b = basis(repo)
+    add("기준", "점검 기준", "INFO", f"브랜치 {b['branch']}, 커밋 {b['head']}, 커밋 안 된 변경 {b['dirty']}개",
+        "브랜치를 바꿨으면 다시 점검")
+
     # 1. 기본 파일
     readme = first(repo, ["README.md", "README*", "readme*"])
     add("기본", "README", "OK" if readme else "MISSING", readme.name if readme else "없음", "" if readme else "한 줄 소개·실행 방법")
@@ -109,8 +125,13 @@ def run(repo: Path, commits: int) -> list[dict]:
         docs_root = repo / "docs"
         profile = "light"
         add("문서 표준", "DOC-CONFIG", "MISSING", "없음 — light 프로필로 가정", "docs/DOC-CONFIG.md 생성")
-    constitution = (docs_root / "DEV-CONSTITUTION.md").exists()
-    add("문서 표준", "DEV-CONSTITUTION", "OK" if constitution else "WARN", "있음" if constitution else "없음", "" if constitution else "문서 헌법 복사")
+    constitution = docs_root / "DEV-CONSTITUTION.md"
+    if constitution.exists():
+        head_lines = "\n".join(constitution.read_text(encoding="utf-8", errors="replace").splitlines()[:10])
+        version = CONSTITUTION_VERSION.search(head_lines)
+        add("문서 표준", "DEV-CONSTITUTION", "OK", f"있음 (v{version.group(1)})" if version else "있음 (판 표시 없음)")
+    else:
+        add("문서 표준", "DEV-CONSTITUTION", "WARN", "없음", "문서 헌법 복사")
     for code, kind in PROFILE_DOCS.get(profile, PROFILE_DOCS["light"]):
         p = find_doc(docs_root, code, kind) if docs_root.exists() else None
         rel = str(p.relative_to(repo)) if p else "없음"
@@ -194,7 +215,8 @@ def main() -> int:
         for r in rows:
             print(f"| {r['area']} | {r['item']} | {r['status']} | {r['evidence']} | {r['fix']} |")
         c = {k: sum(1 for r in rows if r["status"] == k) for k in ("OK", "WARN", "MISSING", "INFO")}
-        print(f"\nSUMMARY repo={repo.name} OK={c['OK']} WARN={c['WARN']} MISSING={c['MISSING']} INFO={c['INFO']}")
+        b = basis(repo)
+        print(f"\nSUMMARY repo={repo.name} branch={b['branch']} head={b['head']} OK={c['OK']} WARN={c['WARN']} MISSING={c['MISSING']} INFO={c['INFO']}")
     return 1 if any(r["status"] == "MISSING" for r in rows) else 0
 
 
